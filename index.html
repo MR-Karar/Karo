@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karo</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #050811;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+            background-attachment: fixed;
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+            color: #f1f5f9;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 3rem;
+        }
+
+        ::selection { background-color: #06b6d4; color: #000000; }
+        h1, h2, h3, h4, p { margin: 0; }
+        button, input, select, textarea { font-family: inherit; }
+        button { cursor: pointer; border: none; background: none; }
+
+        .wrap-text {
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .icon {
+            width: 1em;
+            height: 1em;
+            display: inline-block;
+            vertical-align: -0.14em;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(26, 35, 50, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            min-width: 0;
+            user-select: text;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.25);
+        }
+
+        .glass-card.is-completed {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(6, 78, 59, 0.14);
+        }
+
+        .glass-card.is-dragging {
+            opacity: 0.45;
+            transform: scale(0.96);
+            border: 2px dashed #06b6d4 !important;
+        }
+
+        .glass-card.drag-target {
+            border: 2px solid #22d3ee !important;
+            box-shadow: 0 0 28px rgba(34, 211, 238, 0.5) !important;
+            transform: translateY(-4px);
+        }
+
+        .drag-handle {
+            cursor: grab;
+            padding: 0.25rem 0.55rem;
+            border-radius: 0.45rem;
+            background: rgba(15, 23, 42, 0.9);
+            color: #94a3b8;
+            border: 1px solid #334155;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .drag-handle:hover { color: #22d3ee; border-color: #22d3ee; background: #0f172a; }
+        .drag-handle:active { cursor: grabbing; }
+
+        .shadow-neon-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.35); }
+        .shadow-neon-purple { box-shadow: 0 0 20px rgba(139, 92, 246, 0.35); }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050811; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.9)); }
+        }
+        .animate-glow { animation: pulse-glow 3s infinite ease-in-out; }
+
+        .container { max-width: 80rem; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+        @media (min-width: 1024px) { .container { padding: 0 2rem; } }
+
+        .app-header {
+            position: sticky; top: 0; z-index: 40;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+            margin-bottom: 2rem; padding-top: 1.25rem;
+        }
+
+        .header-top { display: flex; flex-direction: column; gap: 1.25rem; }
+        @media (min-width: 768px) {
+            .header-top { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+
+        .brand-wrap { display: flex; align-items: center; gap: 1rem; }
+        .brand-logo {
+            width: 3rem; height: 3rem; border-radius: 1rem;
+            background: linear-gradient(to top right, #06b6d4, #2dd4bf, #34d399);
+            display: flex; align-items: center; justify-content: center;
+            color: #020617; font-size: 1.45rem; flex-shrink: 0;
+        }
+
+        .brand-title { font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; }
+        .brand-subtitle { color: #94a3b8; font-size: 0.875rem; margin-top: 0.15rem; }
+
+        .header-right-group { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+        .progress-box {
+            background: rgba(15, 23, 42, 0.92); border-radius: 1rem;
+            padding: 0.9rem 1.1rem; border: 1px solid #1e293b; min-width: 270px;
+        }
+
+        .progress-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; margin-bottom: 0.5rem; }
+        .progress-label { color: #cbd5e1; font-weight: 500; display: flex; align-items: center; gap: 0.45rem; }
+        .progress-value { font-weight: 700; color: #22d3ee; font-family: monospace; font-size: 0.95rem; }
+        .progress-track { width: 100%; background: #1e293b; height: 0.75rem; border-radius: 9999px; overflow: hidden; padding: 2px; border: 1px solid rgba(51, 65, 85, 0.5); }
+        .progress-fill { background: linear-gradient(to left, #06b6d4, #2dd4bf, #34d399); height: 100%; border-radius: 9999px; transition: width 0.45s ease-out; width: 0%; }
+
+        .tabs-nav { display: flex; gap: 2rem; margin-top: 1.5rem; overflow-x: auto; }
+        .tab-btn {
+            padding: 0 0.5rem 1rem 0.5rem; font-weight: 700; font-size: 0.95rem;
+            border-bottom: 2px solid transparent; color: #94a3b8;
+            display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; transition: all 0.2s ease;
+        }
+        .tab-btn:hover { color: #e2e8f0; }
+        .tab-btn.active-roadmap { border-bottom-color: #22d3ee; color: #22d3ee; }
+        .tab-btn.active-ideas { border-bottom-color: #c084fc; color: #c084fc; }
+        .tab-btn.active-chat { border-bottom-color: #34d399; color: #34d399; }
+
+        .tab-badge { font-size: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 9999px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+        .tab-btn.active-roadmap .tab-badge { background: rgba(22, 78, 99, 0.65); color: #67e8f9; border-color: rgba(14, 116, 144, 0.45); }
+        .tab-btn.active-ideas .tab-badge { background: rgba(88, 28, 135, 0.55); color: #d8b4fe; border-color: rgba(126, 34, 206, 0.45); }
+
+        .controls-bar {
+            border-radius: 1rem; padding: 1rem 1.25rem; display: flex; flex-direction: column;
+            gap: 1rem; border: 1px solid #1e293b; margin-bottom: 1.25rem;
+        }
+        @media (min-width: 1024px) {
+            .controls-bar { flex-direction: row; justify-content: space-between; align-items: center; }
+        }
+
+        .search-wrap { position: relative; width: 100%; }
+        @media (min-width: 1024px) { .search-wrap { width: 18rem; } }
+        .search-icon { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.875rem; pointer-events: none; }
+
+        .input-field {
+            width: 100%; padding: 0.625rem 1rem; background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #334155; border-radius: 0.75rem; font-size: 0.875rem; color: #f1f5f9;
+        }
+        .input-field.with-icon { padding-right: 2.5rem; }
+        .input-field:focus { outline: none; border-color: #06b6d4; }
+        .input-field.purple-focus:focus { border-color: #a855f7; }
+
+        .filter-group {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 0.375rem; background: rgba(15, 23, 42, 0.92); padding: 0.375rem;
+            border-radius: 0.75rem; border: 1px solid #1e293b;
+        }
+        .filter-btn { padding: 0.4rem 0.875rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 700; color: #94a3b8; }
+        .filter-btn:hover { color: #ffffff; }
+        .filter-btn.problems-tab { color: #fb7185; }
+        .filter-btn.active { background: #06b6d4; color: #020617; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3); }
+
+        .btn-primary-cyan {
+            padding: 0.65rem 1.25rem; border-radius: 0.75rem;
+            background: linear-gradient(to left, #06b6d4, #14b8a6);
+            color: #020617; font-weight: 700; font-size: 0.875rem;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn-primary-purple {
+            padding: 0.65rem 1.25rem; border-radius: 0.75rem;
+            background: linear-gradient(to left, #9333ea, #4f46e5);
+            color: #ffffff; font-weight: 700; font-size: 0.875rem;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn-ai {
+            padding: 0.5rem 1rem; border-radius: 0.75rem;
+            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            color: #ffffff; font-weight: 700; font-size: 0.82rem;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35);
+        }
+        .btn-ai:disabled { opacity: 0.6; cursor: wait; }
+        .btn-secondary {
+            padding: 0.6rem 1.15rem; border-radius: 0.75rem; background: #1e293b;
+            color: #cbd5e1; font-weight: 600; font-size: 0.85rem; border: 1px solid #334155; transition: 0.2s;
+        }
+        .btn-secondary:hover { background: #334155; color: #fff; }
+        .btn-danger-solid {
+            padding: 0.6rem 1.25rem; border-radius: 0.75rem; background: #e11d48;
+            color: #ffffff; font-weight: 700; font-size: 0.85rem; transition: 0.2s;
+        }
+        .btn-danger-solid:hover { background: #be123c; }
+        .btn-danger-outline {
+            padding: 0.6rem 1.15rem; border-radius: 0.75rem; background: rgba(225, 29, 72, 0.12);
+            color: #fb7185; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(225, 29, 72, 0.35);
+        }
+
+        .hint-banner {
+            display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: #94a3b8;
+            background: rgba(15, 23, 42, 0.65); padding: 0.65rem 1rem; border-radius: 0.75rem;
+            border: 1px solid rgba(30, 41, 59, 0.8); margin-bottom: 1.25rem;
+        }
+
+        .tasks-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+        @media (min-width: 768px) { .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .tasks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+        .ideas-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media (min-width: 900px) { .ideas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+        .card-top-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .badges-row { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; }
+        .badge { padding: 0.15rem 0.55rem; border-radius: 0.375rem; font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem; }
+        .badge-step { background: rgba(8, 51, 68, 0.9); color: #67e8f9; border: 1px solid rgba(14, 116, 144, 0.6); font-family: monospace; font-weight: 800; }
+        .badge-problem { background: rgba(76, 5, 25, 0.85); color: #fda4af; border: 1px solid rgba(159, 18, 57, 0.45); }
+        .badge-high { background: rgba(244, 63, 94, 0.12); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25); }
+        .badge-med { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+        .badge-low { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+        .category-pill {
+            font-size: 0.7rem; font-weight: 500; color: #94a3b8; background: rgba(15, 23, 42, 0.9);
+            padding: 0.15rem 0.55rem; border-radius: 0.375rem; border: 1px solid rgba(51, 65, 85, 0.55);
+            max-width: 115px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .task-title-row { display: flex; align-items: flex-start; gap: 0.75rem; margin: 0.5rem 0; }
+        .task-title-text { font-size: 0.92rem; font-weight: 700; line-height: 1.55; color: #f1f5f9; }
+        .task-title-text.done { text-decoration: line-through; color: #94a3b8; }
+
+        .card-preview {
+            margin-top: 0.75rem; font-size: 0.78rem; color: #94a3b8;
+            background: rgba(15, 23, 42, 0.65); padding: 0.75rem; border-radius: 0.75rem;
+            border: 1px solid #1e293b; display: -webkit-box; -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .card-footer {
+            margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(30, 41, 59, 0.85);
+            display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 0.5rem;
+        }
+        .details-link { color: #22d3ee; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .action-btns { display: flex; align-items: center; gap: 0.3rem; }
+        .icon-btn {
+            width: 1.9rem; height: 1.9rem; border-radius: 0.5rem; background: #1e293b;
+            color: #cbd5e1; border: 1px solid #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem;
+        }
+        .icon-btn:disabled { opacity: 0.3; pointer-events: none; }
+        .icon-btn.move:hover { background: #14b8a6; color: #020617; }
+        .icon-btn.edit:hover { background: #06b6d4; color: #020617; }
+        .icon-btn.delete:hover { background: #e11d48; color: #ffffff; }
+
+        .idea-card {
+            border-radius: 1.5rem; padding: 1.5rem; border: 1px solid rgba(30, 41, 59, 0.9);
+            display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 290px; min-width: 0; transition: border-color 0.25s ease;
+        }
+        .idea-card:hover { border-color: rgba(168, 85, 247, 0.45); }
+        .idea-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+        .idea-badge {
+            display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;
+            background: rgba(168, 85, 247, 0.12); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.25); margin-bottom: 0.5rem;
+        }
+        .idea-title { font-size: 1.25rem; font-weight: 700; color: #ffffff; }
+        .idea-body {
+            color: #cbd5e1; font-size: 0.875rem; line-height: 1.8; background: rgba(15, 23, 42, 0.55);
+            padding: 1.1rem; border-radius: 1rem; border: 1px solid rgba(30, 41, 59, 0.7); white-space: pre-wrap; flex: 1;
+        }
+        .idea-footer {
+            margin-top: 1.25rem; padding-top: 0.875rem; border-top: 1px solid rgba(30, 41, 59, 0.85);
+            display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #64748b;
+        }
+
+        .chat-container { display: flex; flex-direction: column; height: 66vh; border-radius: 1.25rem; overflow: hidden; }
+        .chat-messages { flex: 1; padding: 1.25rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+
+        .msg-wrapper { display: flex; flex-direction: column; max-width: 82%; }
+        .msg-wrapper.user { align-self: flex-start; }
+        .msg-wrapper.ai { align-self: flex-end; }
+
+        .msg-bubble {
+            padding: 0.85rem 1.1rem; border-radius: 1rem; font-size: 0.92rem; line-height: 1.7;
+            white-space: pre-wrap; user-select: text !important; -webkit-user-select: text !important; cursor: text;
+        }
+        .msg-user { background: linear-gradient(135deg, #0891b2, #0d9488); color: #fff; border-bottom-right-radius: 0.2rem; }
+        .msg-ai { background: rgba(30, 41, 59, 0.92); color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 0.2rem; }
+
+        .msg-actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; padding: 0 0.25rem; }
+        .msg-wrapper.user .msg-actions { justify-content: flex-start; }
+        .msg-wrapper.ai .msg-actions { justify-content: flex-end; }
+
+        .copy-mini-btn {
+            font-size: 0.72rem; color: #94a3b8; background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #1e293b; padding: 0.18rem 0.55rem; border-radius: 0.45rem;
+            display: inline-flex; align-items: center; gap: 0.25rem; transition: 0.15s;
+        }
+        .copy-mini-btn:hover { color: #22d3ee; border-color: #22d3ee; }
+
+        .chat-input-bar { padding: 0.9rem; background: rgba(15, 23, 42, 0.95); border-top: 1px solid #1e293b; display: flex; gap: 0.6rem; align-items: center; }
+
+        .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-box { border-radius: 1.5rem; border: 1px solid rgba(51, 65, 85, 0.85); max-width: 46rem; width: 100%; padding: 1.75rem; max-height: 92vh; overflow-y: auto; background: #090e1a; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 1rem; margin-bottom: 1.25rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+        .hidden { display: none !important; }
+
+        .api-box-card { background: #0d1322; border: 1px solid #1e293b; border-radius: 1rem; padding: 1.1rem; margin-bottom: 1.25rem; }
+        .api-input-row { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.85rem; }
+        .api-key-field { flex: 1; padding: 0.7rem 1rem; background: #060a13; border: 2px solid #0284c7; border-radius: 0.75rem; color: #fff; font-size: 0.95rem; font-family: monospace; }
+        .api-key-field:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
+        .api-actions-row { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .btn-save-gradient {
+            flex: 1; min-width: 180px; padding: 0.65rem 1.2rem; border-radius: 0.75rem;
+            background: linear-gradient(90deg, #2563eb, #06b6d4); color: #fff; font-weight: 700;
+            font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+        }
+        .guide-container { background: #0b1120; border: 1px solid #1e293b; border-radius: 1rem; padding: 1rem; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; }
+        .guide-step { background: #10182b; border: 1px solid #1e293b; border-radius: 0.75rem; padding: 0.85rem 1rem; }
+        .guide-step-title { color: #38bdf8; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.45rem; }
+        .guide-step ul { margin: 0; padding-right: 1.25rem; color: #cbd5e1; font-size: 0.82rem; line-height: 1.75; }
+        .guide-link { color: #38bdf8; text-decoration: underline; cursor: pointer; font-family: monospace; }
+
+        #toast-container { position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 60; display: flex; flex-direction: column; gap: 0.6rem; }
+        .toast-item { padding: 0.75rem 1.1rem; border-radius: 0.85rem; background: #0f172a; border: 1px solid #06b6d4; color: #fff; font-size: 0.82rem; font-weight: 600; box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+        <symbol id="i-laptop-code" viewBox="0 0 640 512"><path d="M64 96c0-35.3 28.7-64 64-64H512c35.3 0 64 28.7 64 64V352H512V96H128V352H64V96zM0 403.2C0 392.6 8.6 384 19.2 384H620.8c10.6 0 19.2 8.6 19.2 19.2c0 42.4-34.4 76.8-76.8 76.8H76.8C34.4 480 0 445.6 0 403.2zM281 209l-31 31 31 31c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-48-48c-9.4-9.4-9.4-24.6 0-33.9l48-48c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9zM393 175l48 48c9.4 9.4 9.4 24.6 0 33.9l-48 48c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"/></symbol>
+        <symbol id="i-chart-pie" viewBox="0 0 576 512"><path d="M304 240V16.6c0-9 7-16.6 16-16.6C443.7 0 544 100.3 544 224c0 9-7.6 16-16.6 16H304zM32 272C32 150.7 122.1 50.3 239 34.3c9.2-1.3 17 6.1 17 15.4V288L412.5 444.5c6.7 6.7 6.2 17.7-1.5 23.1C371.8 495.6 323.8 512 272 512C139.5 512 32 404.6 32 272zm526.4 16c9.3 0 16.6 7.8 15.4 17c-7.7 55.9-34.6 105.6-73.9 142.3c-6 5.6-15.4 5.2-21.2-.7L320 288H558.4z"/></symbol>
+        <symbol id="i-list-check" viewBox="0 0 512 512"><path d="M152.1 38.2c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 113C-2.3 103.6-2.3 88.4 7 79s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zm0 160c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 273c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zM224 96c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zm0 160c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zM160 416c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H192c-17.7 0-32-14.3-32-32zM48 368a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></symbol>
+        <symbol id="i-lightbulb" viewBox="0 0 384 512"><path d="M272 384c9.6-31.9 29.5-59.1 49.2-86.2l0 0c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4l0 0c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z"/></symbol>
+        <symbol id="i-cubes" viewBox="0 0 512 512"><path d="M234.5 5.7c13.9-5 29.1-5 43.1 0l192 68.6C495 83.4 512 107.5 512 134.6V377.4c0 27-17 51.2-42.5 60.3l-192 68.6c-13.9 5-29.1 5-43.1 0l-192-68.6C17 428.6 0 404.5 0 377.4V134.6c0-27 17-51.2 42.5-60.3l192-68.6zM256 66L82.3 128 256 190l173.7-62L256 66zm32 368.6l160-57.1v-188L288 246.6v188z"/></symbol>
+        <symbol id="i-plus-circle" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></symbol>
+        <symbol id="i-pen" viewBox="0 0 512 512"><path d="M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 448 512"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 448 512"><path d="M349.4 44.6c5.9-13.7 1.5-29.7-10.6-38.5s-28.6-8-39.9 1.8l-256 224c-10 8.8-13.6 22.9-8.9 35.3S50.7 288 64 288H175.5L98.6 467.4c-5.9 13.7-1.5 29.7 10.6 38.5s28.6 8 39.9-1.8l256-224c10-8.8 13.6-22.9 8.9-35.3s-16.6-20.7-30-20.7H272.5L349.4 44.6z"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 384 512"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></symbol>
+        <symbol id="i-arrow-down" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 448 512"><path d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64V352zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32H320zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v64H320c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32V352z"/></symbol>
+        <symbol id="i-arrows" viewBox="0 0 512 512"><path d="M278.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-64 64c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l9.4-9.4V224H109.3l9.4-9.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-64 64c-12.5 12.5-12.5 32.8 0 45.3l64 64c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-9.4-9.4H224V402.7l-9.4-9.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l64 64c12.5 12.5 32.8 12.5 45.3 0l64-64c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-9.4 9.4V288H402.7l-9.4 9.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l64-64c12.5-12.5 12.5-32.8 0-45.3l-64-64c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l9.4 9.4H288V109.3l9.4 9.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-64-64z"/></symbol>
+        <symbol id="i-search" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></symbol>
+        <symbol id="i-bug" viewBox="0 0 512 512"><path d="M256 0c53 0 96 43 96 96v3.6c0 15.7-12.7 28.4-28.4 28.4H188.4c-15.7 0-28.4-12.7-28.4-28.4V96c0-53 43-96 96-96zM41.4 105.4c12.5-12.5 32.8-12.5 45.3 0l64 64c.7 .7 1.3 1.4 1.9 2.1c14.2-7.3 30.4-11.4 47.5-11.4H312c17.1 0 33.2 4.1 47.5 11.4c.6-.7 1.2-1.4 1.9-2.1l64-64c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3l-64 64c-.7 .7-1.4 1.3-2.1 1.9c6.2 12 10.1 25.3 11.1 39.5H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H416c0 24.6-5.5 47.8-15.4 68.6c2.2 1.3 4.2 2.9 6 4.8l64 64c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0l-63.1-63.1c-24.5 21.8-55.8 36.2-90.3 39.6V240c0-8.8-7.2-16-16-16s-16 7.2-16 16V479.2c-34.5-3.4-65.8-17.8-90.3-39.6L86.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l64-64c1.9-1.9 3.9-3.4 6-4.8C101.5 367.8 96 344.6 96 320H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H96.3c1.1-14.1 5-27.5 11.1-39.5c-.7-.6-1.4-1.2-2.1-1.9l-64-64c-12.5-12.5-12.5-32.8 0-45.3z"/></symbol>
+    </svg>
+
+    <header class="glass-panel app-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo shadow-neon-cyan">
+                        <svg class="icon"><use href="#i-laptop-code"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">Karo</h1>
+                        <p class="brand-subtitle">منصة إدارة المهام والمشاكل وبنك الأفكار المدعومة بالذكاء الاصطناعي</p>
+                    </div>
+                </div>
+
+                <div class="header-right-group">
+                    <div class="progress-box">
+                        <div class="progress-header">
+                            <span class="progress-label">
+                                <svg class="icon" style="color:#22d3ee;"><use href="#i-chart-pie"/></svg>
+                                إجمالي إنجاز المهام
+                            </span>
+                            <span id="progress-text" class="progress-value">0 / 0 (0%)</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="progress-bar" class="progress-fill animate-glow"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="openSettingsModal()" class="btn-secondary" title="إعدادات OpenRouter API">
+                        ⚙️ إعدادات API
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs-nav">
+                <button id="tab-roadmap-btn" onclick="switchTab('roadmap')" class="tab-btn active-roadmap">
+                    <svg class="icon"><use href="#i-list-check"/></svg>
+                    <span>إدارة المهام والمشاكل (Tasks & Problems)</span>
+                    <span id="roadmap-badge" class="tab-badge">0</span>
+                </button>
+                <button id="tab-ideas-btn" onclick="switchTab('ideas')" class="tab-btn">
+                    <svg class="icon"><use href="#i-lightbulb"/></svg>
+                    <span>بنك الأفكار والمشاريع (Projects Bank)</span>
+                    <span id="ideas-badge" class="tab-badge">0</span>
+                </button>
+                <button id="tab-chat-btn" onclick="switchTab('chat')" class="tab-btn">
+                    <span>🤖 Karo Chat</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="flex: 1;">
+
+        <section id="roadmap-section">
+            <div class="glass-panel controls-bar">
+                <div class="search-wrap">
+                    <svg class="icon search-icon"><use href="#i-search"/></svg>
+                    <input type="text" id="task-search" oninput="renderTasks()" placeholder="ابحث بالعنوان، رقم الخطوة أو الحل..." class="input-field with-icon">
+                </div>
+
+                <div class="filter-group">
+                    <button onclick="setTaskFilter('all')" id="filter-all" class="filter-btn active">الكل</button>
+                    <button onclick="setTaskFilter('pending')" id="filter-pending" class="filter-btn">قيد التنفيذ</button>
+                    <button onclick="setTaskFilter('completed')" id="filter-completed" class="filter-btn">المكتملة</button>
+                    <button onclick="setTaskFilter('problems')" id="filter-problems" class="filter-btn problems-tab">المشاكل المضافة</button>
+                </div>
+
+                <button onclick="openAddTaskModal()" class="btn-primary-cyan shadow-neon-cyan">
+                    <svg class="icon" style="font-size: 1rem;"><use href="#i-plus-circle"/></svg>
+                    <span>إضافة مهمة / مشكلة جديدة</span>
+                </button>
+            </div>
+
+            <div class="hint-banner">
+                <svg class="icon" style="color:#22d3ee; font-size: 1rem;"><use href="#i-arrows"/></svg>
+                <span>يمكنك التحكم بترتيب الخطوات عبر <strong>السحب والإفلات من مقبض (⋮⋮)</strong>، أو أزرار <strong>(▲ / ▼)</strong>، أو بتحديد <strong>رقم الخطوة</strong> عند التعديل أو الإضافة.</span>
+            </div>
+
+            <div id="tasks-container" class="tasks-grid"></div>
+        </section>
+
+        <section id="ideas-section" class="hidden">
+            <div class="glass-panel controls-bar">
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
+                        <svg class="icon" style="color:#c084fc;"><use href="#i-cubes"/></svg>
+                        بنك الأفكار والمشاريع البرمجية
+                    </h2>
+                    <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 0.25rem;">تنسيق وتطوير الأفكار، تحديد آليات العمل، وحفظ الميزات الأساسية للمشاريع</p>
+                </div>
+
+                <button onclick="openAddIdeaModal()" class="btn-primary-purple shadow-neon-purple">
+                    <svg class="icon" style="font-size: 1rem;"><use href="#i-plus-circle"/></svg>
+                    <span>إضافة فكرة جديدة</span>
+                </button>
+            </div>
+
+            <div id="ideas-container" class="ideas-grid"></div>
+        </section>
+
+        <section id="chat-section" class="hidden">
+            <div class="glass-panel chat-container">
+                <div style="padding: 0.9rem 1.25rem; border-bottom: 1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h3 style="font-size:1.05rem; font-weight:700; color:#34d399;">🤖 Karo - مساعدك الشخصي الذكي</h3>
+                        <p style="font-size:0.78rem; color:#94a3b8;">اسأله أي سؤال برمجي عام، أو اطلب منه شرح مهامك وترتيب أولوياتها (بث مباشر سريع)</p>
+                    </div>
+                    <button onclick="clearChat()" class="btn-secondary" style="font-size:0.78rem;">مسح المحادثة</button>
+                </div>
+
+                <div id="chat-messages" class="chat-messages"></div>
+
+                <form onsubmit="sendChatMessage(event)" class="chat-input-bar">
+                    <button type="button" onclick="pasteToChatInput()" class="btn-secondary" title="لصق من الحافظة">📋 لصق</button>
+                    <input type="text" id="chat-input" placeholder="اكتب سؤالك لـ Karo هنا أو الصقه..." class="input-field" required>
+                    <button type="submit" id="chat-send-btn" class="btn-primary-cyan">إرسال 🚀</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="task-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="task-modal-title" style="font-size:1.15rem; font-weight:700; color:#fff;">إضافة مهمة / مشكلة جديدة</h3>
+                <button onclick="closeModal('task-modal')" style="color:#94a3b8; font-size:1.2rem;">✖</button>
+            </div>
+
+            <form onsubmit="handleTaskSubmit(event)">
+                <input type="hidden" id="task-id-input">
+
+                <div class="form-group">
+                    <label class="form-label">عنوان المهمة / المشكلة *</label>
+                    <input type="text" id="task-title-input" required placeholder="مثال: خطأ CORS عند ربط React مع FastAPI..." class="input-field">
+                </div>
+
+                <div class="form-grid-3">
+                    <div>
+                        <label class="form-label" style="color:#22d3ee;">رقم الخطوة (الترتيب)</label>
+                        <input type="number" id="task-step-input" min="1" required class="input-field">
+                    </div>
+
+                    <div>
+                        <label class="form-label">النوع</label>
+                        <select id="task-type-input" class="input-field">
+                            <option value="task">مهمة عمل (Task)</option>
+                            <option value="problem">مشكلة تقنية (Problem)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">درجة الأهمية / الأولوية</label>
+                        <select id="task-priority-input" class="input-field">
+                            <option value="عالي">عالية 🔥</option>
+                            <option value="متوسط" selected>متوسطة ⚡</option>
+                            <option value="منخفض">منخفضة ☕</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">التصنيف / المجال</label>
+                    <input type="text" id="task-category-input" placeholder="مثال: برمجة ويب، قواعد بيانات، ذكاء اصطناعي..." class="input-field">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">تفاصيل المشكلة / المهمة</label>
+                    <textarea id="task-details-input" rows="2" placeholder="اشرح تفاصيل المشكلة أو متطلبات المهمة..." class="input-field"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.5rem;">
+                        <label class="form-label" style="margin:0;">الحلول المقترحة، مسار الحل، والمصادر</label>
+                        <button type="button" id="ai-solve-btn" onclick="generateAISolution()" class="btn-ai">
+                            ✨ اقترح الحل والمسار والمصادر بالذكاء الاصطناعي
+                        </button>
+                    </div>
+                    <textarea id="task-solutions-input" rows="6" placeholder="اضغط على الزر البنفسجي أعلاه ليقوم الذكاء الاصطناعي بكتابة الحل ومسار التنفيذ والمصادر مباشرة أمامك..." class="input-field"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem; border-top:1px solid #1e293b; padding-top:1rem;">
+                    <button type="button" onclick="closeModal('task-modal')" class="btn-secondary">إلغاء</button>
+                    <button type="submit" class="btn-primary-cyan shadow-neon-cyan">💾 حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="view-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="view-title" class="wrap-text" style="font-size:1.15rem; font-weight:700; color:#22d3ee;"></h3>
+                <button onclick="closeModal('view-modal')" style="color:#94a3b8; font-size:1.2rem;">✖</button>
+            </div>
+            <div class="form-group">
+                <h4 style="color:#94a3b8; font-size:0.82rem; margin-bottom:0.4rem;">التفاصيل والمعلومات:</h4>
+                <div id="view-details" class="wrap-text" style="background:#0f172a; padding:1rem; border-radius:0.85rem; white-space:pre-wrap; font-size:0.88rem; border:1px solid #1e293b; user-select:text;"></div>
+            </div>
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                    <h4 style="color:#34d399; font-size:0.82rem; margin:0;">الحلول المقترحة، مسار التنفيذ، والمصادر:</h4>
+                    <button type="button" onclick="copyElementText('view-solutions')" class="copy-mini-btn">📋 نسخ الحل</button>
+                </div>
+                <div id="view-solutions" class="wrap-text" style="background:#0f172a; padding:1rem; border-radius:0.85rem; white-space:pre-wrap; font-size:0.88rem; line-height:1.75; border:1px solid #1e293b; user-select:text;"></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+                <button onclick="closeModal('view-modal')" class="btn-secondary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="idea-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size:1.15rem; font-weight:700; color:#c084fc;">إضافة / تعديل فكرة مشروع</h3>
+                <button onclick="closeModal('idea-modal')" style="color:#94a3b8; font-size:1.2rem;">✖</button>
+            </div>
+            <form onsubmit="handleIdeaSubmit(event)">
+                <input type="hidden" id="idea-id-input">
+                <div class="form-group">
+                    <label class="form-label">عنوان الفكرة / اسم المشروع *</label>
+                    <input type="text" id="idea-title-input" required placeholder="مثال: تطبيق ClassMate (رفيقك الجامعي)..." class="input-field purple-focus">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">التصنيف أو المسمّى الفرعي</label>
+                    <input type="text" id="idea-category-input" placeholder="مثال: تطبيق موجه للجامعات والطلاب / منصة سحابية" class="input-field purple-focus">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الوصف المُميز والمميزات التفصيلية *</label>
+                    <textarea id="idea-desc-input" rows="7" required placeholder="اكتب وصف الفكرة، أساليب الاتصال، الأقسام، والمميزات الرئيسية..." class="input-field purple-focus"></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem; border-top:1px solid #1e293b; padding-top:1rem;">
+                    <button type="button" onclick="closeModal('idea-modal')" class="btn-secondary">إلغاء</button>
+                    <button type="submit" class="btn-primary-purple shadow-neon-purple">💾 حفظ الفكرة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 50rem;">
+            <div style="margin-bottom: 1rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+                    🔑 ربط وتفعيل مفتاح الذكاء الاصطناعي (OpenRouter API)
+                </h2>
+                <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem;">
+                    يعمل برنامج Karo بنظام المفتاح الشخصي (BYOK): يُحفظ مفتاحك محلياً داخل جهازك فقط ولا يتم إرساله لأي جهة خارجية.
+                </p>
+            </div>
+
+            <div class="api-box-card">
+                <div class="api-input-row">
+                    <input type="password" id="api-key-input" placeholder="sk-or-v1-..." class="api-key-field" dir="ltr">
+                    <button type="button" onclick="toggleKeyVisibility()" id="toggle-vis-btn" class="btn-secondary">👁️ إظهار</button>
+                    <button type="button" onclick="pasteApiKey()" class="btn-secondary">📋 لصق</button>
+                </div>
+
+                <div class="api-actions-row">
+                    <button type="button" onclick="saveSettings()" class="btn-save-gradient">
+                        💾 حفظ وتفعيل المفتاح
+                    </button>
+                    <button type="button" onclick="testApiKey()" id="test-key-btn" class="btn-secondary">
+                        🧪 اختبار صلاحية المفتاح
+                    </button>
+                    <button type="button" onclick="clearApiKey()" class="btn-danger-outline">
+                        🗑️ مسح المفتاح
+                    </button>
+                </div>
+
+                <div id="test-status-box" class="hidden" style="margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.85rem; font-weight: 700;"></div>
+            </div>
+
+            <h3 style="font-size: 0.98rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.65rem;">
+                📘 الدليل الكامل: كيف تحصل على مفتاح OpenRouter API من الصفر؟
+            </h3>
+
+            <div class="guide-container">
+                <div class="guide-step">
+                    <div class="guide-step-title">1️⃣ الخطوة الأولى: إنشاء حساب مجاني على OpenRouter</div>
+                    <ul>
+                        <li>افتح الموقع الرسمي لمنصة OpenRouter عبر الرابط المباشر: <span onclick="openLink('https://openrouter.ai')" class="guide-link">https://openrouter.ai</span></li>
+                        <li>اضغط على زر <strong>Sign In</strong> في الزاوية العلوية.</li>
+                        <li>سجّل الدخول بضغطة واحدة باستخدام <strong>حساب Google</strong> الخاص بك أو عبر بريدك الإلكتروني وكلمة مرور.</li>
+                    </ul>
+                </div>
+
+                <div class="guide-step">
+                    <div class="guide-step-title">2️⃣ الخطوة الثانية: الانتقال إلى صفحة مفاتيح (Keys) API</div>
+                    <ul>
+                        <li>بعد تسجيل الدخول، اضغط على <strong>أيقونة ملفك الشخصي</strong> في الأعلى ثم اختر <strong>Keys</strong>.</li>
+                        <li>أو انتقل مباشرة إلى صفحة المفاتيح عبر الرابط: <span onclick="openLink('https://openrouter.ai/keys')" class="guide-link">https://openrouter.ai/keys</span></li>
+                    </ul>
+                </div>
+
+                <div class="guide-step">
+                    <div class="guide-step-title">3️⃣ الخطوة الثالثة: توليد مفتاح جديد (Create Key)</div>
+                    <ul>
+                        <li>اضغط على زر <strong>Create Key</strong>.</li>
+                        <li>في حقل <strong>Name</strong> اكتب أي اسم تمييزي للمفتاح (مثلاً: Karo).</li>
+                        <li>حقل <strong>Credit limit</strong> اختياري (اتركه فارغاً للاستخدام الطبيعي، أو حدد سقفاً بالدولار لحماية رصيدك).</li>
+                        <li>اضغط على زر <strong>Create</strong> لتوليد المفتاح.</li>
+                    </ul>
+                </div>
+
+                <div class="guide-step">
+                    <div class="guide-step-title">4️⃣ الخطوة الرابعة: نسخ المفتاح فوراً (مهم جداً!)</div>
+                    <ul>
+                        <li>سيظهر لك مفتاح طويل يبدأ بـ <code dir="ltr">sk-or-v1-...</code> — انسخه فوراً لأن الموقع لن يعرضه مرة أخرى.</li>
+                        <li>ارجع إلى هذه النافذة واضغط على زر <strong>📋 لصق</strong> ثم اضغط على <strong>💾 حفظ وتفعيل المفتاح</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-start; margin-top: 1rem;">
+                <button type="button" onclick="closeModal('settings-modal')" class="btn-secondary">إغلاق النافذة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-confirm-modal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 28rem; text-align: center; border-color: rgba(244, 63, 94, 0.45);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">⚠️</div>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">تأكيد الحذف</h3>
+            <p id="delete-confirm-text" class="wrap-text" style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1.5rem; line-height: 1.6;"></p>
+            <div style="display: flex; justify-content: center; gap: 0.85rem;">
+                <button type="button" onclick="closeModal('delete-confirm-modal')" class="btn-secondary">إلغاء</button>
+                <button type="button" id="confirm-delete-exec-btn" class="btn-danger-solid">🗑️ نعم، احذف نهائياً</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        let appState = { api_key: "", tasks: [], ideas: [] };
+        let isDataLoaded = false;
+        let currentFilter = 'all';
+        let chatHistory = [];
+        let pendingDeleteAction = null;
+
+        async function loadInitialState() {
+            if (window.pywebview && window.pywebview.api) {
+                const loaded = await window.pywebview.api.get_initial_data();
+                if (loaded && typeof loaded === 'object') {
+                    appState = {
+                        api_key: loaded.api_key || "",
+                        tasks: Array.isArray(loaded.tasks) ? loaded.tasks : [],
+                        ideas: Array.isArray(loaded.ideas) ? loaded.ideas : []
+                    };
+                    isDataLoaded = true;
+                    assignSequentialSteps();
+                    renderTasks();
+                    renderIdeas();
+                }
+            }
+        }
+
+        window.addEventListener('pywebviewready', loadInitialState);
+        document.addEventListener('DOMContentLoaded', () => {
+            initWelcomeChat();
+            setTimeout(() => { if (!isDataLoaded) loadInitialState(); }, 400);
+        });
+
+        async function persistData() {
+            if (window.pywebview && window.pywebview.api && isDataLoaded) {
+                await window.pywebview.api.save_data(appState);
+            }
+        }
+
+        function assignSequentialSteps() {
+            appState.tasks.forEach((t, i) => t.step = i + 1);
+        }
+
+        function switchTab(tab) {
+            ['roadmap', 'ideas', 'chat'].forEach(t => {
+                document.getElementById(`${t}-section`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}-btn`);
+                btn.className = 'tab-btn' + (t === tab ? ` active-${t}` : '');
+            });
+        }
+
+        function requestDeleteConfirmation(itemTitle, onConfirmCallback) {
+            document.getElementById('delete-confirm-text').innerText = `هل أنت متأكد أنك تريد حذف "${itemTitle}"؟ لا يمكن التراجع عن هذه العملية.`;
+            pendingDeleteAction = onConfirmCallback;
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-delete-exec-btn').onclick = function() {
+            if (pendingDeleteAction) {
+                pendingDeleteAction();
+                pendingDeleteAction = null;
+            }
+            closeModal('delete-confirm-modal');
+        };
+
+        async function copyTextDirectly(btn, text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const orig = btn.innerText;
+                btn.innerText = '✅ تم النسخ';
+                setTimeout(() => btn.innerText = orig, 1500);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast("📋 تم النسخ إلى الحافظة!");
+            }
+        }
+
+        async function copyElementText(elId) {
+            const text = document.getElementById(elId).innerText;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast("📋 تم نسخ النص بنجاح!");
+            } catch (e) {
+                showToast("⚠️ حدد النص واضغط Ctrl+C");
+            }
+        }
+
+        async function pasteToChatInput() {
+            const input = document.getElementById('chat-input');
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    input.value += (input.value ? ' ' : '') + text;
+                    input.focus();
+                }
+            } catch (e) {
+                input.focus();
+                showToast("⚠️ اضغط Ctrl+V داخل مربع الكتابة للصق");
+            }
+        }
+
+        let isTaskStreaming = false;
+
+        async function generateAISolution() {
+            if (isTaskStreaming) return;
+            const title = document.getElementById('task-title-input').value.trim();
+            const category = document.getElementById('task-category-input').value.trim();
+            const details = document.getElementById('task-details-input').value.trim();
+
+            if (!title) {
+                showToast("⚠️ اكتب عنوان المهمة أو المشكلة أولاً!");
+                return;
+            }
+
+            isTaskStreaming = true;
+            const btn = document.getElementById('ai-solve-btn');
+            const solBox = document.getElementById('task-solutions-input');
+            btn.disabled = true;
+            btn.innerHTML = "⚡ جاري الكتابة المباشرة...";
+            solBox.value = "";
+
+            await window.pywebview.api.start_task_ai_stream(title, category, details);
+        }
+
+        function onTaskStreamEvent(eventData) {
+            const btn = document.getElementById('ai-solve-btn');
+            const solBox = document.getElementById('task-solutions-input');
+
+            if (eventData.error) {
+                isTaskStreaming = false;
+                btn.disabled = false;
+                btn.innerHTML = "✨ اقترح الحل والمسار والمصادر بالذكاء الاصطناعي";
+                showToast("❌ " + eventData.error);
+                return;
+            }
+
+            if (eventData.chunk) {
+                solBox.value += eventData.chunk;
+                solBox.scrollTop = solBox.scrollHeight;
+            }
+
+            if (eventData.done) {
+                isTaskStreaming = false;
+                btn.disabled = false;
+                btn.innerHTML = "✨ اقترح الحل والمسار والمصادر بالذكاء الاصطناعي";
+                showToast("✅ اكتمل اقتراح الحل والمسار والمصادر!");
+            }
+        }
+
+        let activeChatBubble = null;
+        let activeChatActions = null;
+        let activeChatText = "";
+        let lastUserPrompt = "";
+
+        function initWelcomeChat() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            appendChatBubble('أهلاً بك! أنا Karo، مساعدك الذكي. يمكنك سؤالي عن أي موضوع برمجي أو تقني عام، أو سؤالي عن مهامك ومشاكلك وأفكارك المسجلة في البرنامج. كيف أساعدك اليوم؟', 'ai');
+        }
+
+        async function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            lastUserPrompt = text;
+            appendChatBubble(text, 'user');
+            input.value = '';
+
+            const sendBtn = document.getElementById('chat-send-btn');
+            sendBtn.disabled = true;
+
+            activeChatText = "";
+            const created = createStreamingAiBubble();
+            activeChatBubble = created.bubble;
+            activeChatActions = created.actions;
+
+            await window.pywebview.api.start_chat_stream(text, chatHistory);
+        }
+
+        function createStreamingAiBubble() {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'msg-wrapper ai';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'msg-bubble msg-ai wrap-text';
+            bubble.innerText = '⏳ ...';
+            wrapper.appendChild(bubble);
+
+            const actions = document.createElement('div');
+            actions.className = 'msg-actions hidden';
+            wrapper.appendChild(actions);
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+            return { bubble, actions };
+        }
+
+        function onChatStreamEvent(eventData) {
+            const sendBtn = document.getElementById('chat-send-btn');
+            const container = document.getElementById('chat-messages');
+
+            if (eventData.error) {
+                sendBtn.disabled = false;
+                if (activeChatBubble) {
+                    activeChatBubble.innerText = "❌ " + eventData.error;
+                }
+                activeChatBubble = null;
+                return;
+            }
+
+            if (eventData.chunk && activeChatBubble) {
+                activeChatText += eventData.chunk;
+                activeChatBubble.innerText = activeChatText;
+                container.scrollTop = container.scrollHeight;
+            }
+
+            if (eventData.done) {
+                sendBtn.disabled = false;
+                if (activeChatActions && activeChatText) {
+                    const finalCopyText = activeChatText;
+                    const copyBtn = document.createElement('button');
+                    copyBtn.type = 'button';
+                    copyBtn.className = 'copy-mini-btn';
+                    copyBtn.innerText = '📋 نسخ الإجابة';
+                    copyBtn.onclick = () => copyTextDirectly(copyBtn, finalCopyText);
+                    activeChatActions.appendChild(copyBtn);
+                    activeChatActions.classList.remove('hidden');
+
+                    chatHistory.push({ role: "user", content: lastUserPrompt });
+                    chatHistory.push({ role: "assistant", content: finalCopyText });
+                }
+                activeChatBubble = null;
+                activeChatActions = null;
+            }
+        }
+
+        function appendChatBubble(text, sender) {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = `msg-wrapper ${sender}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = `msg-bubble msg-${sender} wrap-text`;
+            bubble.innerText = text;
+            wrapper.appendChild(bubble);
+
+            const actions = document.createElement('div');
+            actions.className = 'msg-actions';
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'copy-mini-btn';
+            copyBtn.innerText = sender === 'user' ? '📋 نسخ السؤال' : '📋 نسخ الإجابة';
+            copyBtn.onclick = () => copyTextDirectly(copyBtn, text);
+            actions.appendChild(copyBtn);
+            wrapper.appendChild(actions);
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+            return wrapper;
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            initWelcomeChat();
+        }
+
+        let pointerDragId = null;
+        let pointerTargetId = null;
+
+        function initPointerDrag(e, taskId) {
+            e.preventDefault();
+            e.stopPropagation();
+            pointerDragId = taskId;
+            pointerTargetId = null;
+
+            const sourceCard = document.querySelector(`.glass-card[data-id="${taskId}"]`);
+            if (sourceCard) sourceCard.classList.add('is-dragging');
+
+            window.addEventListener('mousemove', onPointerDragMove, true);
+            window.addEventListener('mouseup', onPointerDragEnd, true);
+        }
+
+        function onPointerDragMove(e) {
+            if (!pointerDragId) return;
+            const cards = document.querySelectorAll('.glass-card[data-id]');
+            pointerTargetId = null;
+
+            cards.forEach(card => {
+                card.classList.remove('drag-target');
+                const id = Number(card.getAttribute('data-id'));
+                if (id === pointerDragId) return;
+
+                const rect = card.getBoundingClientRect();
+                if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                    card.classList.add('drag-target');
+                    pointerTargetId = id;
+                }
+            });
+        }
+
+        function onPointerDragEnd() {
+            window.removeEventListener('mousemove', onPointerDragMove, true);
+            window.removeEventListener('mouseup', onPointerDragEnd, true);
+
+            document.querySelectorAll('.glass-card').forEach(c => c.classList.remove('is-dragging', 'drag-target'));
+
+            if (pointerDragId !== null && pointerTargetId !== null && pointerDragId !== pointerTargetId) {
+                const fromIdx = appState.tasks.findIndex(t => t.id === pointerDragId);
+                const toIdx = appState.tasks.findIndex(t => t.id === pointerTargetId);
+                if (fromIdx !== -1 && toIdx !== -1) {
+                    const [moved] = appState.tasks.splice(fromIdx, 1);
+                    appState.tasks.splice(toIdx, 0, moved);
+                    assignSequentialSteps();
+                    persistData();
+                    renderTasks();
+                    showToast(`✅ تم نقل المهمة إلى الخطوة ${moved.step}`);
+                }
+            }
+            pointerDragId = null;
+            pointerTargetId = null;
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            const search = document.getElementById('task-search').value.trim().toLowerCase();
+            assignSequentialSteps();
+
+            const filtered = appState.tasks.filter(t => {
+                const matchText = t.title.toLowerCase().includes(search) ||
+                                  (t.category && t.category.toLowerCase().includes(search)) ||
+                                  (t.solutions && t.solutions.toLowerCase().includes(search));
+                if (currentFilter === 'completed') return matchText && t.completed;
+                if (currentFilter === 'pending') return matchText && !t.completed;
+                if (currentFilter === 'problems') return matchText && t.isCustomProblem;
+                return matchText;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; padding:4rem 1rem; text-align:center; border-radius:1rem; color:#94a3b8;">لا توجد مهام أو مشاكل حالياً. اضغط على "إضافة مهمة / مشكلة جديدة" للبدء!</div>`;
+            } else {
+                const totalCount = appState.tasks.length;
+                container.innerHTML = filtered.map(t => `
+                    <div data-id="${t.id}" class="glass-card ${t.completed ? 'is-completed' : ''}">
+                        <div style="min-width:0;">
+                            <div class="card-top-row">
+                                <div class="badges-row">
+                                    <span onmousedown="initPointerDrag(event, ${t.id})" class="drag-handle" title="اسحب من هنا لتغيير الترتيب">⋮⋮</span>
+                                    <span class="badge badge-step">الخطوة ${t.step}</span>
+                                    ${t.isCustomProblem ? '<span class="badge badge-problem"><svg class="icon"><use href="#i-bug"/></svg>مشكلة</span>' : ''}
+                                    <span class="badge ${t.priority==='عالي'?'badge-high':t.priority==='منخفض'?'badge-low':'badge-med'}">${t.priority}</span>
+                                </div>
+                                <span class="category-pill" title="${t.category || 'عام'}">${t.category || 'عام'}</span>
+                            </div>
+
+                            <div class="task-title-row">
+                                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" style="margin-top:0.3rem; accent-color:#10b981; width:1.15rem; height:1.15rem; cursor:pointer; flex-shrink:0;">
+                                <h3 class="task-title-text wrap-text ${t.completed ? 'done' : ''}">${t.title}</h3>
+                            </div>
+
+                            ${(t.details || t.solutions) ? `
+                                <div class="card-preview wrap-text">
+                                    ${t.details ? `<p><strong style="color:#cbd5e1;">التفاصيل:</strong> ${t.details}</p>` : ''}
+                                    ${t.solutions ? `<p style="color:#34d399; margin-top:0.25rem;"><strong>الحل:</strong> ${t.solutions}</p>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="card-footer">
+                            <button onclick="openViewModal(${t.id})" class="details-link">
+                                <svg class="icon" style="font-size:0.75rem;"><use href="#i-expand"/></svg> التفاصيل
+                            </button>
+                            <div class="action-btns">
+                                <button onclick="moveTask(${t.id}, -1)" ${t.step===1?'disabled':''} class="icon-btn move" title="تقديم خطوة"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+                                <button onclick="moveTask(${t.id}, 1)" ${t.step===totalCount?'disabled':''} class="icon-btn move" title="تأخير خطوة"><svg class="icon"><use href="#i-arrow-down"/></svg></button>
+                                <button onclick="openEditTaskModal(${t.id})" class="icon-btn edit" title="تعديل"><svg class="icon"><use href="#i-pen"/></svg></button>
+                                <button onclick="deleteTask(${t.id})" class="icon-btn delete" title="حذف"><svg class="icon"><use href="#i-trash"/></svg></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            updateProgress();
+        }
+
+        function setTaskFilter(f) {
+            currentFilter = f;
+            ['all', 'pending', 'completed', 'problems'].forEach(id => {
+                const btn = document.getElementById(`filter-${id}`);
+                if (id === f) btn.className = "filter-btn active";
+                else if (id === 'problems') btn.className = "filter-btn problems-tab";
+                else btn.className = "filter-btn";
+            });
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const t = appState.tasks.find(x => x.id === id);
+            if (t) { t.completed = !t.completed; persistData(); renderTasks(); }
+        }
+
+        function moveTask(id, dir) {
+            const idx = appState.tasks.findIndex(x => x.id === id);
+            const targetIdx = idx + dir;
+            if (idx < 0 || targetIdx < 0 || targetIdx >= appState.tasks.length) return;
+            const [item] = appState.tasks.splice(idx, 1);
+            appState.tasks.splice(targetIdx, 0, item);
+            assignSequentialSteps();
+            persistData();
+            renderTasks();
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('task-modal-title').innerText = 'إضافة مهمة / مشكلة جديدة';
+            document.getElementById('task-id-input').value = '';
+            document.getElementById('task-title-input').value = '';
+            document.getElementById('task-step-input').value = appState.tasks.length + 1;
+            document.getElementById('task-category-input').value = '';
+            document.getElementById('task-details-input').value = '';
+            document.getElementById('task-solutions-input').value = '';
+            document.getElementById('task-modal').classList.remove('hidden');
+        }
+
+        function openEditTaskModal(id) {
+            const t = appState.tasks.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('task-modal-title').innerText = 'تعديل المهمة / المشكلة';
+            document.getElementById('task-id-input').value = t.id;
+            document.getElementById('task-title-input').value = t.title;
+            document.getElementById('task-step-input').value = t.step;
+            document.getElementById('task-type-input').value = t.isCustomProblem ? 'problem' : 'task';
+            document.getElementById('task-priority-input').value = t.priority;
+            document.getElementById('task-category-input').value = t.category || '';
+            document.getElementById('task-details-input').value = t.details || '';
+            document.getElementById('task-solutions-input').value = t.solutions || '';
+            document.getElementById('task-modal').classList.remove('hidden');
+        }
+
+        function handleTaskSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('task-id-input').value;
+            const desiredStep = Math.max(1, parseInt(document.getElementById('task-step-input').value) || 1);
+            const taskObj = {
+                id: id ? Number(id) : Date.now(),
+                step: desiredStep,
+                title: document.getElementById('task-title-input').value.trim(),
+                isCustomProblem: document.getElementById('task-type-input').value === 'problem',
+                priority: document.getElementById('task-priority-input').value,
+                category: document.getElementById('task-category-input').value.trim() || 'عام',
+                details: document.getElementById('task-details-input').value.trim(),
+                solutions: document.getElementById('task-solutions-input').value.trim(),
+                completed: false
+            };
+
+            if (id) {
+                const existing = appState.tasks.find(x => x.id === taskObj.id);
+                taskObj.completed = existing ? existing.completed : false;
+                appState.tasks = appState.tasks.filter(x => x.id !== taskObj.id);
+            }
+            const insertIndex = Math.min(desiredStep - 1, appState.tasks.length);
+            appState.tasks.splice(insertIndex, 0, taskObj);
+            assignSequentialSteps();
+            persistData();
+            renderTasks();
+            closeModal('task-modal');
+            showToast("✅ تم حفظ البيانات بنجاح!");
+        }
+
+        function deleteTask(id) {
+            const t = appState.tasks.find(x => x.id === id);
+            if (!t) return;
+            requestDeleteConfirmation(t.title, () => {
+                appState.tasks = appState.tasks.filter(x => x.id !== id);
+                assignSequentialSteps();
+                persistData();
+                renderTasks();
+                showToast("🗑️ تم حذف المهمة بنجاح");
+            });
+        }
+
+        function openViewModal(id) {
+            const t = appState.tasks.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('view-title').innerText = `الخطوة ${t.step}: ${t.title}`;
+            document.getElementById('view-details').innerText = t.details || 'لا توجد تفاصيل إضافية.';
+            document.getElementById('view-solutions').innerText = t.solutions || 'لم يتم إضافة حل بعد.';
+            document.getElementById('view-modal').classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const total = appState.tasks.length;
+            const done = appState.tasks.filter(t => t.completed).length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            document.getElementById('progress-text').innerText = `${done} / ${total} (${pct}%)`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('roadmap-badge').innerText = total;
+        }
+
+        function renderIdeas() {
+            const container = document.getElementById('ideas-container');
+            document.getElementById('ideas-badge').innerText = appState.ideas.length;
+            if (appState.ideas.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-panel" style="grid-column: 1 / -1; padding: 4rem 1rem; text-align: center; border-radius: 1.5rem;">
+                        <svg class="icon" style="font-size: 3rem; color: #475569; margin-bottom: 1rem;"><use href="#i-lightbulb"/></svg>
+                        <p style="font-size: 1rem; font-weight: 600; color: #94a3b8;">بنك الأفكار فارغ حالياً</p>
+                        <p style="font-size: 0.78rem; color: #64748b; margin-top: 0.25rem;">اضغط على "إضافة فكرة جديدة" لابتكار وتسجيل المشاريع</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = appState.ideas.map(idea => `
+                <div class="glass-panel idea-card">
+                    <div style="display:flex; flex-direction:column; flex:1; min-width:0;">
+                        <div class="idea-header">
+                            <div style="min-width:0;">
+                                <span class="idea-badge wrap-text">${idea.category || 'مشروع مبتكر'}</span>
+                                <h3 class="idea-title wrap-text">${idea.title}</h3>
+                            </div>
+
+                            <div class="action-btns" style="flex-shrink:0;">
+                                <button onclick="openEditIdeaModal('${idea.id}')" title="تعديل الفكرة" class="icon-btn edit" style="width: 2.1rem; height: 2.1rem; color: #22d3ee;">
+                                    <svg class="icon"><use href="#i-pen"/></svg>
+                                </button>
+                                <button onclick="deleteIdea('${idea.id}')" title="حذف الفكرة" class="icon-btn delete" style="width: 2.1rem; height: 2.1rem; color: #fb7185;">
+                                    <svg class="icon"><use href="#i-trash"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="idea-body wrap-text">${idea.description}</div>
+                    </div>
+
+                    <div class="idea-footer">
+                        <span style="display: flex; align-items: center; gap: 0.35rem;">
+                            <svg class="icon" style="color:#fbbf24;"><use href="#i-bolt"/></svg> فكرة قابلة للتوسع والدمج
+                        </span>
+                        <span style="font-family: monospace; color: #475569;">ID: ${idea.id}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddIdeaModal() {
+            document.getElementById('idea-id-input').value = '';
+            document.getElementById('idea-title-input').value = '';
+            document.getElementById('idea-category-input').value = '';
+            document.getElementById('idea-desc-input').value = '';
+            document.getElementById('idea-modal').classList.remove('hidden');
+        }
+
+        function openEditIdeaModal(id) {
+            const i = appState.ideas.find(x => x.id === id);
+            if (!i) return;
+            document.getElementById('idea-id-input').value = i.id;
+            document.getElementById('idea-title-input').value = i.title;
+            document.getElementById('idea-category-input').value = i.category;
+            document.getElementById('idea-desc-input').value = i.description;
+            document.getElementById('idea-modal').classList.remove('hidden');
+        }
+
+        function handleIdeaSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('idea-id-input').value;
+            const ideaObj = {
+                id: id || 'idea-' + Date.now(),
+                title: document.getElementById('idea-title-input').value.trim(),
+                category: document.getElementById('idea-category-input').value.trim() || 'مشروع مبتكر',
+                description: document.getElementById('idea-desc-input').value.trim()
+            };
+            if (id) {
+                const idx = appState.ideas.findIndex(x => x.id === id);
+                appState.ideas[idx] = ideaObj;
+            } else {
+                appState.ideas.unshift(ideaObj);
+            }
+            persistData(); renderIdeas(); closeModal('idea-modal');
+            showToast("✅ تم حفظ الفكرة بنجاح!");
+        }
+
+        function deleteIdea(id) {
+            const idea = appState.ideas.find(x => x.id === id);
+            if (!idea) return;
+            requestDeleteConfirmation(idea.title, () => {
+                appState.ideas = appState.ideas.filter(x => x.id !== id);
+                persistData();
+                renderIdeas();
+                showToast("🗑️ تم حذف الفكرة بنجاح");
+            });
+        }
+
+        function openSettingsModal() {
+            const inp = document.getElementById('api-key-input');
+            inp.value = appState.api_key || '';
+            inp.type = 'password';
+            document.getElementById('toggle-vis-btn').innerText = '👁️ إظهار';
+            document.getElementById('test-status-box').classList.add('hidden');
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function toggleKeyVisibility() {
+            const inp = document.getElementById('api-key-input');
+            const btn = document.getElementById('toggle-vis-btn');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                btn.innerText = '🙈 إخفاء';
+            } else {
+                inp.type = 'password';
+                btn.innerText = '👁️ إظهار';
+            }
+        }
+
+        async function pasteApiKey() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById('api-key-input').value = text.trim();
+                    showToast("📋 تم لصق المفتاح!");
+                }
+            } catch (e) {
+                showToast("⚠️ اضغط داخل المربع واستخدم Ctrl+V للصق");
+            }
+        }
+
+        async function saveSettings() {
+            const key = document.getElementById('api-key-input').value.trim();
+            if (!key) {
+                showToast("⚠️ يرجى إدخال المفتاح أولاً!");
+                return;
+            }
+            appState.api_key = key;
+            await persistData();
+            showToast("✅ تم حفظ وتفعيل المفتاح بنجاح!");
+        }
+
+        async function testApiKey() {
+            const key = document.getElementById('api-key-input').value.trim();
+            const btn = document.getElementById('test-key-btn');
+            const statusBox = document.getElementById('test-status-box');
+
+            btn.innerText = '⏳ جاري الاختبار...';
+            btn.disabled = true;
+            statusBox.classList.remove('hidden');
+            statusBox.style.background = 'rgba(56, 189, 248, 0.1)';
+            statusBox.style.border = '1px solid rgba(56, 189, 248, 0.3)';
+            statusBox.style.color = '#38bdf8';
+            statusBox.innerText = '⏳ جاري إرسال طلب تجريبي إلى OpenRouter للتأكد من عمل المفتاح...';
+
+            try {
+                const res = await window.pywebview.api.test_api_key(key);
+                if (res.ok) {
+                    statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
+                    statusBox.style.border = '1px solid rgba(16, 185, 129, 0.4)';
+                    statusBox.style.color = '#34d399';
+                } else {
+                    statusBox.style.background = 'rgba(244, 63, 94, 0.15)';
+                    statusBox.style.border = '1px solid rgba(244, 63, 94, 0.4)';
+                    statusBox.style.color = '#fb7185';
+                }
+                statusBox.innerText = res.message;
+            } catch (err) {
+                statusBox.style.background = 'rgba(244, 63, 94, 0.15)';
+                statusBox.style.color = '#fb7185';
+                statusBox.innerText = '❌ حدث خطأ أثناء التواصل مع البرنامج: ' + err;
+            } finally {
+                btn.innerText = '🧪 اختبار صلاحية المفتاح';
+                btn.disabled = false;
+            }
+        }
+
+        async function clearApiKey() {
+            document.getElementById('api-key-input').value = '';
+            appState.api_key = '';
+            document.getElementById('test-status-box').classList.add('hidden');
+            await persistData();
+            showToast("🗑️ تم مسح المفتاح.");
+        }
+
+        function openLink(url) {
+            if (window.pywebview) {
+                window.pywebview.api.open_external_url(url);
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = 'toast-item';
+            t.innerText = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
